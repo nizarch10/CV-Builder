@@ -13,6 +13,20 @@ async function completeSignIn(): Promise<Outcome> {
   if (!supabase) return { error: 'Accounts are not set up on this copy of the site.' };
   const url = new URL(location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
+  const tokenHash = hash.get('token_hash');
+  if (tokenHash) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+    history.replaceState(null, '', location.pathname);
+    return error ? { error: 'Sign in could not be completed. Please try again.' } : { to: takeAuthNext() };
+  }
+  const social = hash.get('error');
+  if (social) {
+    const reasons: Record<string, string> = {
+      cancelled: 'Sign in was cancelled.',
+      email_unverified: 'That account has no verified email address, so we can’t sign you in with it. Use another login method.',
+    };
+    return { error: reasons[social] ?? 'Sign in failed. Please try again.' };
+  }
   const failure = url.searchParams.get('error_code') ?? hash.get('error_code') ?? url.searchParams.get('error');
   if (failure) {
     return { error: failure === 'otp_expired' ? 'That link has expired or was already used. Log in, or ask for a new link.' : 'Sign in was cancelled or failed. Please try again.' };

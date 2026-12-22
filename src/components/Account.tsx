@@ -10,7 +10,7 @@ import { Field } from './Fields';
 
 type Mode = 'login' | 'signup' | 'forgot';
 
-const PROVIDER_LABELS: Record<OAuthProvider, string> = { google: 'Google', github: 'GitHub', apple: 'Apple' };
+const PROVIDER_LABELS: Record<OAuthProvider, string> = { google: 'Google', github: 'GitHub', apple: 'Apple', facebook: 'Facebook' };
 
 const CHECK_INBOX = 'Check your inbox. We sent a link to confirm your email address — open it to finish creating your account.';
 
@@ -75,10 +75,9 @@ export function LoginForm({ providers }: { providers: ProviderStatus }) {
   }
 
   async function oauth(provider: OAuthProvider) {
-    if (!supabase) return;
     setBusy(true); setMessage('');
-    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: authRedirectUrl(next) } });
-    if (error) { setBusy(false); setMessage(`Could not start ${PROVIDER_LABELS[provider]} sign in. Please try again.`); }
+    authRedirectUrl(next);
+    location.assign(`/api/auth0/login?provider=${provider}`);
   }
 
   const title = mode === 'signup' ? 'Create an account' : mode === 'forgot' ? 'Reset your password' : 'Log in';
@@ -105,7 +104,7 @@ export function LoginForm({ providers }: { providers: ProviderStatus }) {
                 </button>
               ))}
               {shown.some((p) => !providers[p]) && (
-                <p className="text-xs leading-relaxed text-muted">Development only: greyed-out providers are not switched on in Supabase Auth yet, and are hidden from visitors until they are.</p>
+                <p className="text-xs leading-relaxed text-muted">Development only: greyed-out providers have no Auth0 connection yet, and are hidden from visitors until they are.</p>
               )}
               <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted" aria-hidden="true">
                 <span className="h-px flex-1 bg-line" />or with email<span className="h-px flex-1 bg-line" />
@@ -189,6 +188,11 @@ function ProviderIcon({ provider }: { provider: OAuthProvider }) {
   if (provider === 'github') return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3" />
+    </svg>
+  );
+  if (provider === 'facebook') return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#1877F2">
+      <path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z" />
     </svg>
   );
   return (
