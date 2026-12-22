@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #eef0f0;
+  --color-ink: #111417;
+  --color-muted: #525a63;
+  --color-line: #d5d9dc;
+  --color-cobalt: #2436d9;
+  --color-guide: #8fd0e8;
+  --color-danger: #b3261e;
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-sans: 'Instrument Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 2px; }
+::selection { background: var(--color-guide); }
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] border border-ink px-5 text-sm font-semibold transition-colors duration-150 hover:bg-ink hover:text-white disabled:cursor-wait disabled:opacity-50; }
+  .btn-primary { @apply border-cobalt bg-cobalt text-white hover:border-ink; }
+  .btn-quiet { @apply border-line bg-white hover:border-ink; }
+  .btn-small { @apply min-h-9 px-3 text-[13px]; }
+  .field { @apply block w-full min-h-11 rounded-[3px] border border-line bg-white px-3 py-2 text-base text-ink transition-colors focus:border-cobalt md:text-sm; }
+  .label { @apply mb-1 block text-[13px] font-medium text-muted; }
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-5 md:px-10; }
+}
+
+/* Crop marks around a sheet, as on a printer's proof. */
+.crop { position: relative; }
+.crop > i { position: absolute; width: 22px; height: 22px; border-color: var(--color-ink); pointer-events: none; }
+.crop > i:nth-of-type(1) { left: -22px; top: -22px; border-right: 1px solid; border-bottom: 1px solid; }
+.crop > i:nth-of-type(2) { right: -22px; top: -22px; border-left: 1px solid; border-bottom: 1px solid; }
+.crop > i:nth-of-type(3) { left: -22px; bottom: -22px; border-right: 1px solid; border-top: 1px solid; }
+.crop > i:nth-of-type(4) { right: -22px; bottom: -22px; border-left: 1px solid; border-top: 1px solid; }
+
+/* The signature: a blue rule passes down the page and the new setting is left behind it. */
+.pass-new { animation: reveal 700ms cubic-bezier(.7, 0, .2, 1) both; }
+.pass-rule { position: absolute; left: -14px; right: -14px; height: 2px; background: var(--color-cobalt); animation: rule 700ms cubic-bezier(.7, 0, .2, 1) both; pointer-events: none; }
+@keyframes reveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rule { from { top: 0; opacity: 1; } 92% { opacity: 1; } to { top: 100%; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .pass-rule { display: none; }
+}
