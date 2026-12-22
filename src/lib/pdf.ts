@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createElement } from 'react';
 import puppeteer, { type Browser } from 'puppeteer-core';
 import type { CVData } from './cv';
-import { Sheet } from '@/templates/Sheet';
+import { safeColor, Sheet } from '@/templates/Sheet';
 import { getRenderer } from '@/templates/registry';
 
 /** Embeds fonts so the server renders exactly what the preview shows. */
@@ -33,7 +33,8 @@ export async function renderPDF(cv: CVData, template: string, accent?: string): 
   // Imported lazily: Next.js disallows a static react-dom/server import in route code.
   const { renderToStaticMarkup } = await import('react-dom/server');
   const body = renderToStaticMarkup(createElement(Sheet, { cv, template: def.key, accent }));
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${await fontCSS(def.fonts)}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${body}</body></html>`;
+  const page = def.pageBackground ? `html{background:${def.pageBackground(safeColor(accent, def.accent))}}body{background:none}` : '';
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${await fontCSS(def.fonts)}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${body}<style>${page}</style></body></html>`;
   const browser = await launch();
   try {
     const page = await browser.newPage();

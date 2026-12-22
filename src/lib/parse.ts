@@ -33,7 +33,8 @@ function splitColumns(pieces: Piece[], pageWidth: number): Piece[][] {
     const left = pieces.filter((p) => p.x + p.width <= x + 1);
     const rightStarts = pieces.filter((p) => p.x > x && p.x < x + 36);
     const aligned = rightStarts.filter((p) => Math.abs(p.x - Math.min(...rightStarts.map((r) => r.x))) < 2);
-    if (crossing === 0 && left.length >= 6 && aligned.length >= 6 && left.some((p) => headingOf(p.str))) {
+    // A real second column carries its own headings; margin headings beside their content do not.
+    if (crossing === 0 && left.length >= 3 && aligned.length >= 3 && pieces.some((p) => p.x > x && headingOf(p.str))) {
       return [left, pieces.filter((p) => p.x > x)];
     }
   }
@@ -47,18 +48,27 @@ function toLines(pieces: Piece[]): Line[] {
     if (row && Math.abs(row[0].y - p.y) < Math.max(2, p.fontSize * 0.35)) row.push(p);
     else rows.push([p]);
   }
-  return rows.map((row, n) => {
+  return rows.flatMap((row, n) => {
     row.sort((a, b) => a.x - b.x);
+    const gap = n > 0 && rows[n - 1][0].y - row[0].y > row[0].fontSize * 1.85;
+    // A heading that hangs in the margin shares its baseline with the first line beside it.
+    const cut = row.findIndex((p, i) => i > 0 && p.x - (row[i - 1].x + row[i - 1].width) > p.fontSize * 1.8);
+    if (cut > 0 && headingOf(join(row.slice(0, cut)))) return [line(row.slice(0, cut), gap), line(row.slice(cut), false)];
+    return [line(row, gap)];
+  }).filter((l) => l.text);
+}
+
+function join(row: Piece[]) {
     let text = '';
     row.forEach((p, i) => {
       const prev = row[i - 1];
       if (prev && p.x - (prev.x + prev.width) > p.fontSize * 0.15 && !text.endsWith(' ')) text += ' ';
       text += p.str;
     });
-    const size = Math.max(...row.map((p) => p.fontSize));
-    return { text: text.replace(/\s+/g, ' ').trim(), x: row[0].x, size, gap: n > 0 && rows[n - 1][0].y - row[0].y > size * 1.85 };
-  }).filter((l) => l.text);
+  return text.replace(/\s+/g, ' ').trim();
 }
+
+const line = (row: Piece[], gap: boolean): Line => ({ text: join(row), x: row[0].x, size: Math.max(...row.map((p) => p.fontSize)), gap });
 
 export async function pdfToLines(data: Uint8Array): Promise<Line[]> {
   const pdf = await getDocumentProxy(data);
@@ -130,11 +140,17 @@ export function linesToCV(lines: Line[]): CVData {
   const head = lines.slice(0, firstHeading < 0 ? 8 : Math.max(firstHeading, 6)).filter((l) => !headingOf(l.text));
   p.phone = head.map((l) => l.text.replace(EMAIL, '').match(PHONE)?.[1]).find((m) => m && m.replace(/\D/g, '').length >= 8 && !RANGE.test(m))?.trim() ?? '';
   const nameLine = [...lines.slice(0, 40)].filter((l) => !EMAIL.test(l.text) && !headingOf(l.text) && /^\p{L}[\p{L}\p{M} .'-]{2,60}$/u.test(l.text)).sort((a, b) => b.size - a.size)[0];
-  p.fullName = nameLine?.text ?? '';
   const consumed = new Set<Line>(nameLine ? [nameLine] : []);
+  let last = nameLine ? lines.indexOf(nameLine) : -1;
+  p.fullName = nameLine?.text ?? '';
+  // A long name in a narrow column wraps; both halves share the same large size.
+  while (nameLine && lines[last + 1] && Math.abs(lines[last + 1].size - nameLine.size) < 0.5 && nameLine.size > 14 && !headingOf(lines[last + 1].text)) {
+    p.fullName += ` ${lines[++last].text}`;
+    consumed.add(lines[last]);
+  }
   // Header block: everything near the name that is not a section.
   const headerLines: Line[] = [];
-  const start = nameLine ? lines.indexOf(nameLine) + 1 : 0;
+  const start = last + 1;
   for (let i = start; i < lines.length && !headingOf(lines[i].text); i++) headerLines.push(lines[i]);
   const intro: string[] = [];
   for (const line of headerLines) {

@@ -11,7 +11,10 @@ export const baseCSS = `
 .cv-sheet .entry header{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
 .cv-sheet .date{font-size:9pt;white-space:nowrap;color:#555}
 .cv-sheet .sub{color:#444}
-.cv-sheet .bullets{margin-top:1mm;padding-left:4mm;list-style:disc}
+.cv-sheet .bullets{margin-top:1mm}
+/* Bullets are real characters so screening software and importers can see them. */
+.cv-sheet .bullets li{padding-left:4mm;text-indent:-3mm}
+.cv-sheet .bullets li::before{content:"•";display:inline-block;width:3mm;text-indent:0}
 .cv-sheet .skill{margin-bottom:1mm}
 `;
 

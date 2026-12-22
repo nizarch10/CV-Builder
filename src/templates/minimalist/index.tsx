@@ -13,7 +13,7 @@ const template: TemplateDefinition = {
 .cv-minimalist h1{font-size:28pt;font-weight:500;letter-spacing:-.02em;line-height:1.1}
 .cv-minimalist .headline{font-size:12pt;color:var(--accent);margin-bottom:3mm}
 .cv-minimalist>header{margin-bottom:8mm}
-.cv-minimalist .block{display:grid;grid-template-columns:34mm 1fr;column-gap:6mm;margin-top:6mm}
+.cv-minimalist .block{display:grid;grid-template-columns:44mm 1fr;column-gap:6mm;margin-top:6mm}
 .cv-minimalist .block>h2{grid-column:1;grid-row:1 / span 99;font-size:10pt;font-weight:600;color:var(--accent)}
 .cv-minimalist .block>*:not(h2){grid-column:2}
 `,

@@ -30,7 +30,8 @@ export function Gallery() {
       <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {templates.filter((t) => category === 'All' || t.category === category).map((t) => (
           <li key={t.id}>
-            <button onClick={() => setOpen(t)} aria-label={`Preview ${t.name}`} className="block w-full cursor-pointer border border-line bg-white transition-transform duration-200 hover:-translate-y-1.5">
+            <button onClick={() => setOpen(t)} className="block w-full cursor-pointer border border-line bg-white transition-transform duration-200 hover:-translate-y-1.5">
+              <span className="sr-only">Preview {t.name}</span>
               <div aria-hidden inert>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {t.thumbnail ? <img src={t.thumbnail} alt="" className="aspect-[210/297] w-full object-cover object-top" /> : <Preview cv={sampleCV} template={t.renderer} accent={t.accent} clip />}

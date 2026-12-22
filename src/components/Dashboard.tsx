@@ -60,7 +60,7 @@ export function Dashboard() {
           const t = templates.find((x) => x.id === row.template_id) ?? fallback;
           return (
             <li key={row.id}>
-              <Link href={`/editor?id=${row.id}`} aria-label={`Edit ${row.title}`} className="block border border-line transition-transform hover:-translate-y-1"><div aria-hidden inert><Preview cv={row.data} template={t.renderer} accent={t.accent} clip /></div></Link>
+              <Link href={`/editor?id=${row.id}`} className="block border border-line transition-transform hover:-translate-y-1"><span className="sr-only">Edit {row.title}</span><div aria-hidden inert><Preview cv={row.data} template={t.renderer} accent={t.accent} clip /></div></Link>
               <h2 className="mt-3 truncate font-display text-lg font-bold">{row.title}</h2>
               <p className="text-xs text-muted">{t.name} · edited {new Date(row.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               <div className="mt-3 flex gap-2">

@@ -28,7 +28,7 @@ export function Specimen() {
   }
 
   return (
-    <section className="wrap grid gap-x-16 gap-y-14 py-10 lg:grid-cols-[1fr_minmax(0,500px)] lg:py-16">
+    <section className="wrap grid gap-x-16 gap-y-14 py-10 lg:grid-cols-[1fr_minmax(0,470px)] lg:py-16">
       <div className="lg:pt-6">
         <h1 className="font-display text-[clamp(3.2rem,8.6vw,7.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">Type it once.<br />Set it<br /><span className="text-cobalt">any way.</span></h1>
         <p className="mt-7 max-w-md text-lg leading-relaxed text-muted">Fill in your details or upload an old CV. Change the whole design with one click, then download it as a PDF or a Word file. No account needed.</p>
@@ -41,13 +41,13 @@ export function Specimen() {
         </form>
         <p className="mt-4 text-sm text-muted">Already have one? <Link href="/editor?import=1" className="font-semibold text-ink underline underline-offset-4">Upload your PDF</Link></p>
       </div>
-      <div className="mx-auto w-full max-w-[500px] px-6 sm:px-0">
-        <Crop><div className="shadow-[0_30px_60px_-30px_rgba(17,20,23,.35)]"><PassPreview cv={cv} template={current.renderer} accent={current.accent} clip /></div></Crop>
-        <div role="group" aria-label="Sample CV design" className="mt-9 flex flex-wrap justify-center gap-x-1 gap-y-2">
+      <div className="mx-auto w-full max-w-[470px] px-6 sm:px-0">
+        <div role="group" aria-label="Sample CV design" className="mb-7 flex flex-wrap justify-center gap-x-1 gap-y-2">
           {templates.map((t) => (
             <button key={t.id} aria-pressed={t.id === current.id} onClick={() => setPicked(t.id)} className="min-h-11 cursor-pointer border-b-2 border-transparent px-2.5 text-sm font-medium text-muted hover:text-ink aria-pressed:border-cobalt aria-pressed:text-ink">{t.name}</button>
           ))}
         </div>
+        <Crop><div className="shadow-[0_30px_60px_-30px_rgba(17,20,23,.35)]"><PassPreview cv={cv} template={current.renderer} accent={current.accent} clip /></div></Crop>
       </div>
     </section>
   );

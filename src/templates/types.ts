@@ -22,4 +22,6 @@ export interface TemplateDefinition {
   css: string;
   Component: FC<{ cv: CVData }>;
   docx: DocxSpec;
+  /** Optional CSS background for the whole printed page, margins included. */
+  pageBackground?: (accent: string) => string;
 }
